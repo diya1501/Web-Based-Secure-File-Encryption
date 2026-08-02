@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔐 File Encryption Tool</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>🔐 Secure File Encryption</h1>
+            <p>Encrypt and decrypt your files with AES, DES, or RSA</p>
+        </header>
+
+        <!-- Tab Navigation -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="showTab('encrypt')">🔒 Encrypt</button>
+            <button class="tab-btn" onclick="showTab('decrypt')">🔓 Decrypt</button>
+        </div>
+
+        <!-- Encrypt Tab -->
+        <div id="encrypt-tab" class="tab-content active">
+            <div class="card">
+                <h2>Encrypt Your File</h2>
+                <form id="encrypt-form" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <label>Select Algorithm:</label>
+                        <div class="algorithm-options">
+                            <label class="radio-option">
+                                <input type="radio" name="algorithm" value="aes" checked>
+                                <span class="radio-label">
+                                    <strong>AES</strong>
+                                    <small>Fast & Secure (Recommended)</small>
+                                </span>
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="algorithm" value="des">
+                                <span class="radio-label">
+                                    <strong>DES</strong>
+                                    <small>Legacy Algorithm</small>
+                                </span>
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="algorithm" value="rsa">
+                                <span class="radio-label">
+                                    <strong>RSA</strong>
+                                    <small>Public Key Encryption</small>
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="file-input">Choose File:</label>
+                        <div class="file-input-wrapper">
+                            <input type="file" id="file-input" name="files" multiple required>
+                            <div class="file-input-display">
+                                <span id="file-name">No file chosen</span>
+                                <button type="button" class="btn-secondary"
+                                    onclick="document.getElementById('file-input').click()">Browse</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary">🔒 Encrypt File</button>
+                    <!-- Upload Progress Bar -->
+                    <div id="progress-container" style="display:none; margin-top: 10px;">
+                        <progress id="upload-progress" value="0" max="100" style="width:100%; height: 20px;"></progress>
+                        <span id="progress-text">0%</span>
+                    </div>
+
+                </form>
+
+                <div id="encrypt-result" class="result" style="display:none;">
+                    <h3>✅ Encryption Successful!</h3>
+                    <div class="result-info">
+                        <p><strong>Algorithm Used:</strong> <span id="enc-algorithm"></span></p>
+                        <div class="download-buttons">
+                            <a id="download-encrypted" class="btn-download" download>📥 Download Encrypted File</a>
+                            <a id="download-key" class="btn-download" download>🔑 Download Key</a>
+                        </div>
+                        <p class="warning">⚠️ Keep your key file safe! You'll need it to decrypt.</p>
+                    </div>
+                </div>
+
+                <div id="encrypt-error" class="error" style="display:none;"></div>
+            </div>
+        </div>
+
+        <!-- Decrypt Tab -->
+        <div id="decrypt-tab" class="tab-content">
+            <div class="card">
+                <h2>Decrypt Your File</h2>
+                <form id="decrypt-form" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <label>Select Algorithm:</label>
+                        <div class="algorithm-options">
+                            <label class="radio-option">
+                                <input type="radio" name="algorithm" value="aes" checked>
+                                <span class="radio-label"><strong>AES</strong></span>
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="algorithm" value="des">
+                                <span class="radio-label"><strong>DES</strong></span>
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="algorithm" value="rsa">
+                                <span class="radio-label"><strong>RSA</strong></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="encrypted-file-input">Encrypted File (.enc):</label>
+                        <div class="file-input-wrapper">
+                            <input type="file" id="encrypted-file-input" name="encrypted_file" required>
+                            <div class="file-input-display">
+                                <span id="encrypted-file-name">No file chosen</span>
+                                <button type="button" class="btn-secondary"
+                                    onclick="document.getElementById('encrypted-file-input').click()">Browse</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="key-file-input">Key File (.key):</label>
+                        <div class="file-input-wrapper">
+                            <input type="file" id="key-file-input" name="key_file" required>
+                            <div class="file-input-display">
+                                <span id="key-file-name">No file chosen</span>
+                                <button type="button" class="btn-secondary"
+                                    onclick="document.getElementById('key-file-input').click()">Browse</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary">🔓 Decrypt File</button>
+                </form>
+
+                <div id="decrypt-result" class="result" style="display:none;">
+                    <h3>✅ Decryption Successful!</h3>
+                    <div class="result-info">
+                        <p><strong>Algorithm Used:</strong> <span id="dec-algorithm"></span></p>
+                        <div class="download-buttons">
+                            <a id="download-decrypted" class="btn-download" download>📥 Download Decrypted File</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="decrypt-error" class="error" style="display:none;"></div>
+            </div>
+        </div>
+
+        <div class="loader" id="loader" style="display:none;">
+            <div class="spinner"></div>
+            <p>Processing...</p>
+        </div>
+    </div>
+
+    <script src="/static/script.js"></script>
+</body>
+
+</html>
